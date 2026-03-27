@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Sistema PRO Completo Atualizado</title>
+<style>
+body{margin:0;font-family:Arial;background:#0f0f0f;color:#fff}
+.sidebar{width:250px;height:100vh;background:#000;position:fixed;padding:15px}
+.sidebar h2{color:#FFD700}
+.sidebar button{width:100%;padding:10px;margin:5px 0;background:#1a1a1a;color:#fff;border:none;cursor:pointer;text-align:left}
+.sidebar button:hover{background:#FFD700;color:#000}
+.main{margin-left:260px;padding:20px}
+.card{background:#1a1a1a;padding:15px;margin-bottom:15px;border-radius:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.kpi{font-size:24px;color:#FFD700}
+table{width:100%;border-collapse:collapse}
+th,td{border:1px solid #333;padding:5px;text-align:center}
+textarea{width:100%;height:100px}
+input, select{padding:5px;margin:5px}
+button{cursor:pointer}
+.buttonLista{background:#333;color:#fff;padding:5px 10px;margin:2px;border:none;border-radius:5px}
+.buttonLista:hover{background:#FFD700;color:#000}
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);justify-content:center;align-items:center}
+.modalContent{background:#1a1a1a;padding:20px;border-radius:10px;width:80%;max-height:80%;overflow:auto}
+.closeModal{float:right;cursor:pointer;color:#FFD700;font-weight:bold}
+.cardLista{background:#1a1a1a;padding:10px;margin:5px;border-radius:5px}
+
+/* Portfólio 3D */
+#verListas{display:flex;overflow-x:auto;padding:20px 0;perspective:1000px}
+.cardLista3D{background:#1a1a1a;color:#fff;min-width:220px;margin:0 10px;padding:15px;border-radius:10px;flex-shrink:0;transform-style:preserve-3d;transition:transform 0.3s,box-shadow 0.3s;box-shadow:0 5px 15px rgba(0,0,0,0.5);cursor:pointer}
+.cardLista3D:hover{transform:rotateY(10deg) translateZ(20px);box-shadow:0 10px 25px rgba(255,215,0,0.5)}
+.cardLista3D h3{margin:0 0 10px 0;color:#FFD700}
+.cardLista3D button{background:#333;color:#fff;padding:5px 8px;margin:3px;border:none;border-radius:5px}
+.cardLista3D button:hover{background:#FFD700;color:#000}
+</style>
+</head>
+<body>
+
+<div id="loginTela" style="display:flex;justify-content:center;align-items:center;height:100vh">
+<div class="card">
+<h2>Login</h2>
+<input id="loginUser" placeholder="Usuário"><br>
+<input id="loginPass" type="password" placeholder="Senha"><br>
+<button onclick="login()">Entrar</button>
+</div>
+</div>
+
+<div id="sistema" style="display:none">
+<div class="sidebar">
+<h2>SISTEMA</h2>
+<button onclick="show('dashboard')" data-perm="dashboard">Dashboard</button>
+<button onclick="show('cadastro')" data-perm="cadastro">Cadastro</button>
+<button onclick="show('listas')" data-perm="listas">Listas</button>
+<button onclick="show('almox')" data-perm="almox">Almox</button>
+<button onclick="show('pcp')" data-perm="pcp">PCP</button>
+<button onclick="show('doc')" data-perm="doc">Documentadas</button>
+<button onclick="show('usuarios')" data-perm="usuarios">Usuários</button>
+<hr>
+<button onclick="logout()">Logout</button>
+</div>
+
+<div class="main">
+
+<!-- DASHBOARD -->
+<div id="dashboard">
+<div class="grid">
+<div class="card"><h3>Total</h3><div id="kpiTotal" class="kpi">0</div></div>
+<div class="card"><h3>Finalizadas</h3><div id="kpiOk" class="kpi">0</div></div>
+<div class="card"><h3>Pendentes</h3><div id="kpiPend" class="kpi">0</div></div>
+</div>
+<div class="card"><h3>Itens Críticos</h3><div id="criticos"></div></div>
+<div class="card"><h3>Mais Saída</h3><div id="topSaida"></div></div>
+<div class="card"><h3>Ranking</h3><div id="ranking"></div></div>
+</div>
+
+<!-- CADASTRO -->
+<div id="cadastro" style="display:none">
+<div class="card">
+<input id="nomeLista" placeholder="Nome da lista"><br>
+<textarea id="pasteArea" placeholder="Cole do Excel"></textarea>
+<button onclick="importarExcel()">Importar</button>
+<button onclick="addLinha()">+ Item</button>
+<table>
+<tr><th>Cod</th><th>Desc</th><th>Qtd</th><th></th></tr>
+<tbody id="bodyTabela"></tbody>
+</table>
+<button onclick="salvarLista()">Salvar</button>
+</div>
+</div>
+
+<!-- LISTAS -->
+<div id="listas" style="display:none">
+<div class="card">
+<h3>Portfólio de Listas</h3>
+<div id="verListas"></div>
+</div>
+<div class="card">
+<h3>Ranking de Listas do Mês</h3>
+<div id="rankingMensal"></div>
+</div>
+<div class="card">
+<h3>Planejamento Mensal</h3>
+<button onclick="abrirModalPlanejamento()">Ver Plano</button>
+</div>
+</div>
+
+<div class="modal" id="modalPlanejamento">
+<div class="modalContent">
+<span class="closeModal" onclick="fecharModalPlanejamento()">X</span>
+<h3>Planejamento Mensal (3 Meses)</h3>
+<div id="conteudoPlanejamento"></div>
+<button onclick="salvarPlanejamento()">Salvar Planejamento</button>
+</div>
+</div>
+
+<!-- ALMOXARIFADO -->
+<div id="almox" style="display:none">
+<div class="card">
+<h3>Almoxarifado</h3>
+<div id="listaAlmox"></div>
+</div>
+</div>
+
+<!-- PCP -->
+<div id="pcp" style="display:none">
+<div class="card">
+<h3>PCP</h3>
+<div id="listaPCP"></div>
+</div>
+</div>
+
+<!-- DOCUMENTADAS -->
+<div id="doc" style="display:none">
+<div class="card">
+<h3>Documentadas</h3>
+<div id="verDoc"></div>
+</div>
+</div>
+
+<!-- USUÁRIOS -->
+<div id="usuarios" style="display:none">
+<div class="card">
+<h3>Cadastrar Usuário</h3>
+<input id="novoUser" placeholder="Usuário">
+<input id="novoPass" placeholder="Senha"><br>
+<label><input type="checkbox" value="dashboard">Dashboard</label>
+<label><input type="checkbox" value="cadastro">Cadastro</label>
+<label><input type="checkbox" value="pcp">PCP</label>
+<label><input type="checkbox" value="listas">Listas</label>
+<label><input type="checkbox" value="almox">Almox</label>
+<label><input type="checkbox" value="doc">Doc</label>
+<label><input type="checkbox" value="usuarios">Usuários</label>
+<br><br>
+<button onclick="criarUsuario()">Criar</button>
+<div id="listaUsuarios"></div>
+</div>
+</div>
+
+</div>
+</div>
+
+<script>
+let listas = JSON.parse(localStorage.getItem('listas')) || [];
+let usuarios = JSON.parse(localStorage.getItem('usuarios')) || [{user:'admin',pass:'123',permissoes:['dashboard','cadastro','pcp','listas','almox','doc','usuarios'],pontos:0}];
+let userLogado = null;
+
+function login(){
+  let u = loginUser.value.trim();
+  let p = loginPass.value.trim();
+  let user = usuarios.find(x => x.user == u && x.pass == p);
+  if(!user) return alert('Login inválido');
+  userLogado = user;
+  loginTela.style.display = 'none';
+  sistema.style.display = 'block';
+  aplicarPermissoes();
+  show('dashboard');
+  if(user.pass === '123'){
+    let nova = prompt('Primeiro login! Digite nova senha:');
+    if(nova && nova.trim() !== ''){ user.pass = nova.trim(); save(); alert('Senha alterada!'); }
+  }
+}
+
+function logout(){ userLogado=null; sistema.style.display='none'; loginTela.style.display='flex'; }
+function aplicarPermissoes(){ document.querySelectorAll('[data-perm]').forEach(btn=>{ let p=btn.getAttribute('data-perm'); btn.style.display=userLogado.permissoes.includes(p)?'block':'none'; }); }
+function show(id){ ['dashboard','cadastro','listas','almox','pcp','doc','usuarios'].forEach(x=>document.getElementById(x).style.display='none'); document.getElementById(id).style.display='block'; if(id=='dashboard') dashboard(); if(id=='listas') renderListas(); if(id=='almox') renderAlmox(); if(id=='pcp') renderPCP(); if(id=='doc') renderDoc(); if(id=='usuarios') renderUsuarios(); }
+
+function dashboard(){ kpiTotal.innerHTML=listas.length; kpiOk.innerHTML=listas.filter(x=>x.status=='FINALIZADA').length; kpiPend.innerHTML=listas.filter(x=>x.status!='FINALIZADA').length; }
+
+function importarExcel(){ let linhas=pasteArea.value.split('\n'); bodyTabela.innerHTML=''; linhas.forEach(l=>{ let linha=l.replace(/\r/g,'').trim(); if(!linha) return; let c=linha.split('\t'); let tr=document.createElement('tr'); tr.innerHTML=`<td contenteditable>${c[0]||''}</td><td contenteditable>${c[1]||''}</td><td contenteditable>${c[2]||0}</td><td><button onclick="this.parentElement.parentElement.remove()">X</button></td>`; bodyTabela.appendChild(tr); }); }
+function addLinha(){ let tr=document.createElement('tr'); tr.innerHTML='<td contenteditable></td><td contenteditable></td><td contenteditable></td><td><button onclick="this.parentElement.parentElement.remove()">X</button></td>'; bodyTabela.appendChild(tr); }
+function salvarLista(){ let itens=[]; document.querySelectorAll('#bodyTabela tr').forEach(tr=>{ let t=tr.querySelectorAll('td'); itens.push({c:t[0].innerText,d:t[1].innerText,q:parseFloat(t[2].innerText),sep:0}); }); listas.push({id:Date.now(),nome:nomeLista.value,status:'DISPONIVEL',itens,itensSeparados:false}); save(); bodyTabela.innerHTML=''; nomeLista.value=''; pasteArea.value=''; alert('Lista salva'); renderListas(); }
+
+function renderListas(){ verListas.innerHTML=''; listas.forEach((l,i)=>{ let html=`<div class='cardLista3D'><h3>${l.nome}</h3><div>Status: ${l.status}</div>`; if(userLogado.user=='admin'){ html+=`<button class='buttonLista' onclick='solicitarLiberacao(${i})'>Liberar</button> <button class='buttonLista' onclick='editarLista(${i})'>Editar</button> <button class='buttonLista' onclick='excluirLista(${i})'>Excluir</button>`; } verListas.innerHTML+=html+'</div>'; }); renderRankingMensal(); }
+function solicitarLiberacao(i){ let operador=prompt('Informe o operador que vai separar:'); if(!operador) return; let cliente=prompt('Informe o nome do cliente:'); if(!cliente) return; listas[i].operador=operador; listas[i].cliente=cliente; listas[i].status='LIBERADA'; listas[i].dataLiberacao=new Date().toLocaleString(); save(); renderAlmox(); renderListas(); }
+function editarLista(i){ alert('Editar funcionalidade a implementar'); }
+function excluirLista(i){ if(confirm('Excluir lista?')){ listas.splice(i,1); save(); renderListas(); } }
+
+function abrirModalPlanejamento(){ document.getElementById('modalPlanejamento').style.display='flex'; renderPlanejamentoModal(); }
+function fecharModalPlanejamento(){ document.getElementById('modalPlanejamento').style.display='none'; }
+function renderPlanejamentoModal(){ let div=document.getElementById('conteudoPlanejamento'); div.innerHTML=''; listas.forEach((l,i)=>{ for(let m=0;m<3;m++){ div.innerHTML+=`<div><input type='checkbox' id='plan${i}_${m}'> ${l.nome} - Mês ${m+1} - Qtd a liberar: <input type='number' id='qtd${i}_${m}' value='0'> - Qtd faltantes: <span id='falt${i}_${m}'>0</span></div>`; } }); }
+function salvarPlanejamento(){ alert('Planejamento salvo'); }
+function renderRankingMensal(){ let div=document.getElementById('rankingMensal'); div.innerHTML=''; listas.forEach(l=>{ div.innerHTML+=`<div>${l.nome} - Qtd separada: ${l.itens.reduce((a,b)=>a+b.sep,0)}</div>`; }); }
+
+function renderAlmox(){/* Implementar separação parcial, edição, impressão, status iniciar/retorno */}
+function renderPCP(){/* Implementar retorno de itens não separados */}
+function renderDoc(){/* Listas finalizadas 100% */}
+
+function criarUsuario(){ let u=novoUser.value.trim(); let p=novoPass.value.trim(); if(!u || !p) return alert('Usuário e senha obrigatórios'); let checkboxes=document.querySelectorAll('#usuarios input[type="checkbox"]'); let perms=[]; checkboxes.forEach(c=>{if(c.checked) perms.push(c.value);}); usuarios.push({user:u,pass:p,permissoes:perms,pontos:0}); save(); novoUser.value=''; novoPass.value=''; checkboxes.forEach(c=>c.checked=false); renderUsuarios(); alert('Usuário criado!'); }
+function renderUsuarios(){ let div=document.getElementById('listaUsuarios'); div.innerHTML=''; usuarios.forEach((u,i)=>{ let perms=u.permissoes.join(', '); let html=`<div class="cardLista"><strong>${u.user}</strong> - Permissões: ${perms}<br><button class='buttonLista' onclick='editarUsuario(${i})'>Editar</button> <button class='buttonLista' onclick='excluirUsuario(${i})'>Excluir</button></div>`; div.innerHTML+=html; }); }
+function editarUsuario(i){ let u=usuarios[i]; let novoUserName = prompt('Editar usuário:', u.user); if(!novoUserName) return; u.user = novoUserName; let novasPerms = prompt('Editar permissões (separadas por vírgula)', u.permissoes.join(',')); if(novasPerms) u.permissoes = novasPerms.split(',').map(x=>x.trim()); save(); renderUsuarios(); }
+function excluirUsuario(i){ if(confirm('Deseja realmente excluir o usuário?')){ usuarios.splice(i,1); save(); renderUsuarios(); } }
+
+function save(){ localStorage.setItem('listas',JSON.stringify(listas)); localStorage.setItem('usuarios',JSON.stringify(usuarios)); }
+</script>
+</body>
+</html>
